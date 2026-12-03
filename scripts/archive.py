@@ -21,6 +21,7 @@ from versionfinder import find_version
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://zombsroyale.io/asset"
+WAYBACK_RETRIES = (30, 60, 120, 240)
 XOR_KEY = bytes((0xAC, 0x42, 0x88, 0x6F))
 TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$")
 LINK = re.compile(
@@ -30,25 +31,27 @@ LINK = re.compile(
 )
 
 
-def request(url, *, github=False, data=None, extra_headers=None):
+def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2, 4, 8)):
     headers = {"User-Agent": "zombsroyale-windows-archive"}
     headers.update(extra_headers or {})
     if github:
         headers["Accept"] = "application/vnd.github+json"
         if os.environ.get("GH_TOKEN"):
             headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-    for attempt in range(4):
+    for attempt in range(len(retry_delays) + 1):
         try:
             return urlopen(Request(url, data=data, headers=headers), timeout=120)
         except (URLError, TimeoutError) as error:
             if isinstance(error, HTTPError) and error.code not in (429, 500, 502, 503, 504):
                 raise
-            if attempt == 3:
+            if attempt == len(retry_delays):
                 raise
-            delay = 2**attempt
+            delay = retry_delays[attempt]
             if isinstance(error, HTTPError) and error.code == 429:
                 retry_after = error.headers.get("Retry-After", "30")
-                delay = min(60, max(delay, int(retry_after))) if retry_after.isdigit() else 30
+                if retry_after.isdigit():
+                    delay = max(delay, int(retry_after))
+            print(f"Request failed: {url}: {error}; retrying in {delay}s", flush=True)
             time.sleep(delay)
 
 
@@ -196,6 +199,7 @@ def save_wayback(version, files=()):
             "https://web.archive.org/save",
             extra_headers=headers,
             data=urlencode({"url": url}).encode(),
+            retry_delays=WAYBACK_RETRIES,
         ) as response:
             result = json.load(response)
         job = result.get("job_id")
@@ -210,7 +214,7 @@ def save_wayback(version, files=()):
 def wait_wayback(url, job, headers):
     status_url = f"https://web.archive.org/save/status/{quote(job, safe='')}"
     for attempt in range(30):
-        with request(status_url, extra_headers=headers) as response:
+        with request(status_url, extra_headers=headers, retry_delays=WAYBACK_RETRIES) as response:
             result = json.load(response)
         if result.get("status") == "success":
             timestamp = result.get("timestamp", "")
@@ -228,7 +232,7 @@ def wait_wayback(url, job, headers):
                 f"Wayback capture failed for {url}: {result.get('status_ext', 'unknown status')}"
             )
         if attempt < 29:
-            time.sleep(10)
+            time.sleep(30)
     raise TimeoutError(f"Wayback capture still pending: {url}")
 
 

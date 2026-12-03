@@ -33,6 +33,10 @@ captures, resume draft uploads, and repair the README if publication succeeded
 but the commit failed. Capture links appear in the logs. `/current` reflects the
 build live when Wayback fetches it, including during backfills.
 
+Wayback status checks run every 30 seconds. Connection failures and temporary
+server errors back off for 30, 60, 120, then 240 seconds before failing the run;
+rate-limit responses can request a longer wait. Retry messages appear in the logs.
+
 Local checks use Python 3.12 or later:
 
 ```sh

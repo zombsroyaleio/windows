@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs
 
 import archive
@@ -223,7 +223,9 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(["data" in call.kwargs for call in request.call_args_list],
                          [True, False, True, False, True, False, False, True, False])
         self.assertEqual(request.call_args_list[0].kwargs["extra_headers"]["Authorization"], "LOW access:secret")
-        self.sleep.assert_called_once_with(10)
+        self.sleep.assert_called_once_with(30)
+        for call in request.call_args_list:
+            self.assertEqual(call.kwargs["retry_delays"], archive.WAYBACK_RETRIES)
 
     def test_wayback_rejects_failed_or_invalid_capture(self):
         for result in ({"status": "error", "status_ext": "error:blocked"},
@@ -283,6 +285,39 @@ class ArchiveTests(unittest.TestCase):
                 with archive.request("https://web.archive.org/save") as response:
                     self.assertEqual(response.read(), b"ok")
                 sleep.assert_called_once_with(45)
+
+    def test_wayback_retries_connection_refusals(self):
+        refused = URLError(ConnectionRefusedError("Connection refused"))
+        with patch.object(archive, "urlopen", side_effect=[refused, refused, io.BytesIO(b"ok")]):
+            with patch.object(archive.time, "sleep") as sleep:
+                with archive.request("https://web.archive.org/save/status/job", retry_delays=archive.WAYBACK_RETRIES) as response:
+                    self.assertEqual(response.read(), b"ok")
+                self.assertEqual([call.args[0] for call in sleep.call_args_list], [30, 60])
+
+    def test_rate_limit_does_not_shorten_requested_delay(self):
+        error = HTTPError("https://web.archive.org/save", 429, "Too many requests", {"Retry-After": "180"}, None)
+        with patch.object(archive, "urlopen", side_effect=[error, io.BytesIO(b"ok")]):
+            with patch.object(archive.time, "sleep") as sleep:
+                with archive.request("https://web.archive.org/save", retry_delays=archive.WAYBACK_RETRIES):
+                    pass
+                sleep.assert_called_once_with(180)
+
+    def test_wayback_stops_after_retry_budget(self):
+        refused = URLError(ConnectionRefusedError("Connection refused"))
+        with patch.object(archive, "urlopen", side_effect=refused) as urlopen:
+            with patch.object(archive.time, "sleep") as sleep:
+                with self.assertRaises(URLError):
+                    archive.request("https://web.archive.org/save/status/job", retry_delays=archive.WAYBACK_RETRIES)
+                self.assertEqual(urlopen.call_count, 5)
+                self.assertEqual([call.args[0] for call in sleep.call_args_list], [30, 60, 120, 240])
+
+    def test_authentication_errors_are_not_retried(self):
+        error = HTTPError("https://web.archive.org/save", 401, "Unauthorized", {}, None)
+        with patch.object(archive, "urlopen", side_effect=error):
+            with patch.object(archive.time, "sleep") as sleep:
+                with self.assertRaises(HTTPError):
+                    archive.request("https://web.archive.org/save", retry_delays=archive.WAYBACK_RETRIES)
+                sleep.assert_not_called()
 
 
 if __name__ == "__main__":
