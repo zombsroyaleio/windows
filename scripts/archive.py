@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 import hashlib
 import json
 import os
@@ -31,7 +32,7 @@ LINK = re.compile(
 )
 
 
-def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2, 4, 8), timeout=120):
+def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2, 4, 8), timeout=120, method=None):
     headers = {"User-Agent": "zombsroyale-windows-archive"}
     headers.update(extra_headers or {})
     if github:
@@ -40,7 +41,7 @@ def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2
             headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
     for attempt in range(len(retry_delays) + 1):
         try:
-            return urlopen(Request(url, data=data, headers=headers), timeout=timeout)
+            return urlopen(Request(url, data=data, headers=headers, method=method), timeout=timeout)
         except (URLError, TimeoutError) as error:
             if isinstance(error, HTTPError) and error.code not in (429, 500, 502, 503, 504):
                 raise
@@ -171,6 +172,17 @@ def manifest_version(manifest):
     if type(version) is not int or version < 0:
         raise ValueError("Manifest Version must be a nonnegative integer")
     return version
+
+
+def manifest_date(version):
+    with request(f"{ORIGIN}/manifest/{version}", method="HEAD") as response:
+        modified = response.headers.get("Last-Modified")
+    if not modified:
+        raise ValueError(f"Manifest {version} has no Last-Modified header")
+    date = parsedate_to_datetime(modified)
+    if date.tzinfo is None:
+        raise ValueError(f"Manifest {version} has no timezone in Last-Modified")
+    return date.astimezone(timezone.utc).strftime("%d/%m/%Y")
 
 
 def wayback_urls(version, files):
@@ -345,6 +357,7 @@ def main():
             print(f"No update: remote manifest {version}, archived {archived_version}")
             return
     list(validated_files(manifest))
+    release_date = manifest_date(version)
     wayback_files = []
     # wayback_files = manifest["Files"]  # Enable individual encrypted-file captures.
     if args.dry_run:
@@ -400,12 +413,7 @@ def main():
             return
         notes = work / "notes.md"
         notes.write_text(
-            f"Game: {info['gameVersion']}\n"
-            f"Manifest: {manifest['Version']}\n"
-            f"Archived: {datetime.now(timezone.utc).isoformat()}\n\n"
-            + ("Silent update of the same game version.\n\n" if "-" in tag else "")
-            + marker
-            + "\n",
+            f"Release Date: {release_date}\n\n{marker}\n",
             encoding="utf-8",
         )
         publish_release(

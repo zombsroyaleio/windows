@@ -7,8 +7,12 @@ to the default branch and add these Actions secrets from your
 - `IA_ACCESS_KEY`
 - `IA_SECRET_KEY`
 
-GitHub releases and commits use `GITHUB_TOKEN`. The Actions bot needs permission
-to push to the default branch.
+To publish releases as `zombsroyaleio`, add an `ARCHIVE_TOKEN` Actions secret with
+a fine-grained personal access token from that account. Limit it to this repository
+with **Contents: read and write**. The workflow checks the token's account before
+using it. Without this secret, releases use `GITHUB_TOKEN` and appear under the
+Actions bot. Repository commits use the configured `zombsroyaleio` identity;
+the Actions token needs permission to push to the default branch.
 
 Run the workflow manually with `dry_run` checked to test downloads without
 publishing or submitting Wayback captures. `manifest` accepts `current` or a
@@ -27,6 +31,9 @@ The root manifest tracks the latest archived build; older backfills leave it
 alone. Git history retains previous manifests. Repeated game versions get `-2`,
 `-3`, etc. Old manual releases have no manifest fingerprint, so the first run may
 create a suffixed release for a version already listed.
+
+Release notes use `Release Date: DD/MM/YYYY`, taken from the numbered manifest's
+HTTP `Last-Modified` header in UTC. A hidden manifest fingerprint supports retries.
 
 Failures stop the run without advancing the root manifest. Reruns retry Wayback
 captures, resume draft uploads, and repair the README if publication succeeded

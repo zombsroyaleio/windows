@@ -49,6 +49,7 @@ class ArchiveTests(unittest.TestCase):
         argv = ["archive.py"] + (["--dry-run"] if dry_run else [])
         self.enterContext(patch.object(sys, "argv", argv))
         self.enterContext(patch.object(archive, "get_json", return_value=self.manifest))
+        self.enterContext(patch.object(archive, "manifest_date", return_value="03/11/2026"))
         self.releases = self.enterContext(patch.object(archive, "releases", return_value=[self.release]))
         self.wayback = self.enterContext(patch.object(archive, "save_wayback"))
         self.gh = self.enterContext(patch.object(archive, "gh"))
@@ -116,12 +117,13 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(archive.next_tag("6.0.7", {"v6.0.7", "v6.0.7-3"}), "v6.0.7-4")
 
     def test_readme_preserves_history(self):
-        url = "https://github.com/zombsroyaleio/windows/releases/download/v6.0.7-2/game.zip"
-        updated = archive.update_readme(README, "v6.0.7-2", url)
+        tag = archive.next_tag("6.0.7", {match[1] for match in archive.LINK.finditer(README)})
+        url = f"https://github.com/zombsroyaleio/windows/releases/download/{tag}/game.zip"
+        updated = archive.update_readme(README, tag, url)
         for match in archive.LINK.finditer(README):
             self.assertIn(match[0], updated)
         self.assertIn("[`v6.0.7*`]", updated)
-        self.assertEqual(archive.update_readme(updated, "v6.0.7-2", url), updated)
+        self.assertEqual(archive.update_readme(updated, tag, url), updated)
         self.assertTrue(updated.startswith(README.split("## Download links")[0]))
 
     def test_readme_sorts_versions(self):
@@ -204,6 +206,38 @@ class ArchiveTests(unittest.TestCase):
         for version in (None, "72", True, -1):
             with self.subTest(version=version), self.assertRaises(ValueError):
                 archive.manifest_version({"Version": version})
+
+    def test_release_date_uses_numbered_manifest_last_modified(self):
+        response = io.BytesIO()
+        response.headers = {"Last-Modified": "Tue, 03 Nov 2026 03:20:07 GMT"}
+        with patch.object(archive, "request", return_value=response) as request:
+            self.assertEqual(archive.manifest_date(72), "03/11/2026")
+            request.assert_called_once_with(f"{archive.ORIGIN}/manifest/72", method="HEAD")
+
+    def test_release_date_normalizes_timezone(self):
+        response = io.BytesIO()
+        response.headers = {"Last-Modified": "Wed, 04 Nov 2026 01:20:07 +0200"}
+        with patch.object(archive, "request", return_value=response):
+            self.assertEqual(archive.manifest_date(72), "03/11/2026")
+
+    def test_missing_release_date_fails_instead_of_using_archive_date(self):
+        response = io.BytesIO()
+        response.headers = {}
+        with patch.object(archive, "request", return_value=response):
+            with self.assertRaisesRegex(ValueError, "Last-Modified"):
+                archive.manifest_date(72)
+
+    def test_release_notes_match_existing_format(self):
+        self.mock_run(draft=True)
+        with patch.object(archive, "publish_release") as publish:
+            def check_notes(repo, tag, assets, notes, **kwargs):
+                body = notes.read_text()
+                self.assertTrue(body.startswith("Release Date: 03/11/2026\n\n"))
+                self.assertIn("<!-- launcher-manifest-sha256:", body)
+                self.assertEqual(body.count("\n"), 3)
+            publish.side_effect = check_notes
+            archive.main()
+            publish.assert_called_once()
 
     def test_wayback_captures_unique_urls_in_order(self):
         other = dict(self.entry, Sha1="a" * 40)
