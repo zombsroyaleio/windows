@@ -3,7 +3,7 @@
 Community-maintained by the **xor & pray** group archive of installations of legacy [Zombs Royale](https://zombsroyale.io/) Windows versions.
 
 > [!NOTE]
-> Unlike the [Android](https://github.com/zombsroyaleio/android) and [iOS](https://github.com/zombsroyaleio/ios) archives, these versions were archived manually, so only a few are available.
+> Older Windows versions were archived manually. New builds are archived through [GitHub Actions](AUTOMATION.md).
 > Many of the older Windows releases are believed to have been lost over time.
 > The _Release Dates_ in this archive are estimated and may not be accurate.
 

@@ -1,0 +1,63 @@
+name: Archive Windows game
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Launcher manifest number, or current
+        default: current
+        required: true
+        type: string
+      dry_run:
+        description: Download and verify without publishing or committing
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test
+        run: python -m unittest discover -b -s scripts -p 'test_*.py'
+      - name: Archive
+        id: archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IA_ACCESS_KEY: ${{ secrets.IA_ACCESS_KEY }}
+          IA_SECRET_KEY: ${{ secrets.IA_SECRET_KEY }}
+          MANIFEST: ${{ inputs.manifest || 'current' }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          args=(--manifest "$MANIFEST")
+          if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
+          python scripts/archive.py "${args[@]}"
+      - name: Commit
+        if: ${{ !inputs.dry_run && steps.archive.outputs.tag != '' }}
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          ARCHIVE_TAG: ${{ steps.archive.outputs.tag }}
+        run: |
+          if [[ -n "$(git status --porcelain -- README.md manifest.json)" ]]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add README.md manifest.json
+            git commit -m "$ARCHIVE_TAG"
+            git pull --rebase origin "$DEFAULT_BRANCH"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi
