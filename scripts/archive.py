@@ -21,7 +21,7 @@ from versionfinder import find_version
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://zombsroyale.io/asset"
-WAYBACK_RETRIES = (30, 60, 120, 240)
+WAYBACK_RETRIES = (15, 30, 60)
 XOR_KEY = bytes((0xAC, 0x42, 0x88, 0x6F))
 TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)(?:-(\d+))?$")
 LINK = re.compile(
@@ -31,7 +31,7 @@ LINK = re.compile(
 )
 
 
-def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2, 4, 8)):
+def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2, 4, 8), timeout=120):
     headers = {"User-Agent": "zombsroyale-windows-archive"}
     headers.update(extra_headers or {})
     if github:
@@ -40,7 +40,7 @@ def request(url, *, github=False, data=None, extra_headers=None, retry_delays=(2
             headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
     for attempt in range(len(retry_delays) + 1):
         try:
-            return urlopen(Request(url, data=data, headers=headers), timeout=120)
+            return urlopen(Request(url, data=data, headers=headers), timeout=timeout)
         except (URLError, TimeoutError) as error:
             if isinstance(error, HTTPError) and error.code not in (429, 500, 502, 503, 504):
                 raise
@@ -183,6 +183,26 @@ def wayback_urls(version, files):
     return urls
 
 
+def archived_content(url):
+    lookup = "https://web.archive.org/cdx/search/cdx?" + urlencode({
+        "url": url, "output": "json", "filter": "statuscode:200",
+        "fl": "original,timestamp", "limit": "1", "gzip": "false",
+    })
+    with request(lookup, timeout=20, retry_delays=(5,)) as response:
+        result = json.load(response)
+    if result == []:
+        return None
+    if not isinstance(result, list) or result[0] != ["original", "timestamp"]:
+        raise RuntimeError(f"Wayback index lookup failed for {url}")
+    if len(result) == 1:
+        return None
+    original, timestamp = result[1]
+    if (original not in (url, url.replace("https://", "http://", 1))
+            or not isinstance(timestamp, str) or not re.fullmatch(r"\d{14}", timestamp)):
+        raise RuntimeError(f"Wayback index returned an invalid capture for {url}")
+    return f"https://web.archive.org/web/{timestamp}/{original}"
+
+
 def save_wayback(version, files=()):
     urls = wayback_urls(version, files)
     access = os.environ.get("IA_ACCESS_KEY")
@@ -194,12 +214,23 @@ def save_wayback(version, files=()):
         "Authorization": f"LOW {access}:{secret}",
         "Content-Type": "application/x-www-form-urlencoded",
     }
+    cache_path = ROOT / ".wayback.json"
+    captures = json.loads(cache_path.read_bytes()) if cache_path.exists() else {}
     for url in urls:
+        content = url.startswith(f"{ORIGIN}/content/")
+        if content:
+            saved = captures.get(url) or archived_content(url)
+            if saved:
+                captures[url] = saved
+                cache_path.write_text(json.dumps(captures, indent=2) + "\n", encoding="utf-8")
+                print(f"Wayback: already archived {url}: {saved}", flush=True)
+                continue
         with request(
             "https://web.archive.org/save",
             extra_headers=headers,
             data=urlencode({"url": url}).encode(),
             retry_delays=WAYBACK_RETRIES,
+            timeout=30,
         ) as response:
             result = json.load(response)
         job = result.get("job_id")
@@ -208,13 +239,16 @@ def save_wayback(version, files=()):
                 f"Wayback did not accept capture for {url}: {result.get('status_ext', 'no job ID')}"
             )
         print(f"Wayback: {url} (job {job})", flush=True)
-        wait_wayback(url, job, headers)
+        saved = wait_wayback(url, job, headers)
+        if content:
+            captures[url] = saved
+            cache_path.write_text(json.dumps(captures, indent=2) + "\n", encoding="utf-8")
 
 
 def wait_wayback(url, job, headers):
     status_url = f"https://web.archive.org/save/status/{quote(job, safe='')}"
     for attempt in range(30):
-        with request(status_url, extra_headers=headers, retry_delays=WAYBACK_RETRIES) as response:
+        with request(status_url, extra_headers=headers, retry_delays=WAYBACK_RETRIES, timeout=30) as response:
             result = json.load(response)
         if result.get("status") == "success":
             timestamp = result.get("timestamp", "")
@@ -225,8 +259,9 @@ def wait_wayback(url, job, headers):
                 or result.get("original_url") != url
             ):
                 raise RuntimeError(f"Wayback returned an invalid capture for {url}")
-            print(f"Wayback captured: https://web.archive.org/web/{timestamp}/{url}", flush=True)
-            return
+            saved = f"https://web.archive.org/web/{timestamp}/{url}"
+            print(f"Wayback captured: {saved}", flush=True)
+            return saved
         if result.get("status") != "pending":
             raise RuntimeError(
                 f"Wayback capture failed for {url}: {result.get('status_ext', 'unknown status')}"

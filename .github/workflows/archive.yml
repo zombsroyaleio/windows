@@ -25,7 +25,7 @@ concurrency:
 jobs:
   archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,6 +33,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Restore Wayback captures
+        uses: actions/cache/restore@v4
+        with:
+          path: .wayback.json
+          key: wayback-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: wayback-v1-
       - name: Test
         run: python -m unittest discover -b -s scripts -p 'test_*.py'
       - name: Archive
@@ -47,6 +53,12 @@ jobs:
           args=(--manifest "$MANIFEST")
           if [[ "$DRY_RUN" == true ]]; then args+=(--dry-run); fi
           python scripts/archive.py "${args[@]}"
+      - name: Save Wayback captures
+        if: ${{ always() && !inputs.dry_run && hashFiles('.wayback.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .wayback.json
+          key: wayback-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Commit
         if: ${{ !inputs.dry_run && steps.archive.outputs.tag != '' }}
         env:

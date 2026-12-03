@@ -64,6 +64,7 @@ class ArchiveTests(unittest.TestCase):
     def mock_wayback(self, responses):
         self.enterContext(patch.dict("os.environ", {"IA_ACCESS_KEY": "access", "IA_SECRET_KEY": "secret"}))
         self.sleep = self.enterContext(patch.object(archive.time, "sleep"))
+        self.lookup = self.enterContext(patch.object(archive, "archived_content", return_value=None))
         return self.enterContext(patch.object(
             archive, "request", side_effect=[io.BytesIO(json.dumps(r).encode()) for r in responses]
         ))
@@ -292,7 +293,7 @@ class ArchiveTests(unittest.TestCase):
             with patch.object(archive.time, "sleep") as sleep:
                 with archive.request("https://web.archive.org/save/status/job", retry_delays=archive.WAYBACK_RETRIES) as response:
                     self.assertEqual(response.read(), b"ok")
-                self.assertEqual([call.args[0] for call in sleep.call_args_list], [30, 60])
+                self.assertEqual([call.args[0] for call in sleep.call_args_list], [15, 30])
 
     def test_rate_limit_does_not_shorten_requested_delay(self):
         error = HTTPError("https://web.archive.org/save", 429, "Too many requests", {"Retry-After": "180"}, None)
@@ -308,8 +309,8 @@ class ArchiveTests(unittest.TestCase):
             with patch.object(archive.time, "sleep") as sleep:
                 with self.assertRaises(URLError):
                     archive.request("https://web.archive.org/save/status/job", retry_delays=archive.WAYBACK_RETRIES)
-                self.assertEqual(urlopen.call_count, 5)
-                self.assertEqual([call.args[0] for call in sleep.call_args_list], [30, 60, 120, 240])
+                self.assertEqual(urlopen.call_count, 4)
+                self.assertEqual([call.args[0] for call in sleep.call_args_list], [15, 30, 60])
 
     def test_authentication_errors_are_not_retried(self):
         error = HTTPError("https://web.archive.org/save", 401, "Unauthorized", {}, None)
@@ -318,6 +319,71 @@ class ArchiveTests(unittest.TestCase):
                 with self.assertRaises(HTTPError):
                     archive.request("https://web.archive.org/save", retry_delays=archive.WAYBACK_RETRIES)
                 sleep.assert_not_called()
+
+    def test_existing_content_capture_skips_save_request(self):
+        urls = archive.wayback_urls(72, [self.entry])
+        responses = []
+        for url in urls[:2]:
+            responses.extend([{"job_id": "manifest"}, self.capture(url)])
+        request = self.mock_wayback(responses)
+        saved = f"https://web.archive.org/web/20261203123456/{urls[2]}"
+        self.lookup.return_value = saved
+        archive.save_wayback(72, [self.entry])
+        self.assertEqual(request.call_count, 4)
+        self.lookup.assert_called_once_with(urls[2])
+        self.assertEqual(json.loads((self.root / ".wayback.json").read_bytes()), {urls[2]: saved})
+
+    def test_saved_content_receipt_skips_lookup_and_save(self):
+        urls = archive.wayback_urls(72, [self.entry])
+        (self.root / ".wayback.json").write_text(json.dumps({urls[2]: "snapshot"}))
+        responses = []
+        for url in urls[:2]:
+            responses.extend([{"job_id": "manifest"}, self.capture(url)])
+        request = self.mock_wayback(responses)
+        archive.save_wayback(72, [self.entry])
+        self.lookup.assert_not_called()
+        self.assertEqual(request.call_count, 4)
+
+    def test_successful_content_is_saved_before_later_failure(self):
+        urls = archive.wayback_urls(72, [self.entry, dict(self.entry, Sha1="a" * 40)])
+        responses = []
+        for url in urls[:3]:
+            responses.extend([{"job_id": "job"}, self.capture(url)])
+        responses.extend([{"job_id": "failed"}, {"status": "error"}])
+        self.mock_wayback(responses)
+        with self.assertRaises(RuntimeError):
+            archive.save_wayback(72, [self.entry, dict(self.entry, Sha1="a" * 40)])
+        captures = json.loads((self.root / ".wayback.json").read_bytes())
+        self.assertEqual(list(captures), [urls[2]])
+        self.assertIn("20261203123456", captures[urls[2]])
+
+    def test_index_lookup_finds_successful_capture(self):
+        url = archive.wayback_urls(72, [self.entry])[2]
+        saved = f"https://web.archive.org/web/20261203123456/{url}"
+        for rows, expected in (
+            ([["original", "timestamp"], [url, "20261203123456"]], saved),
+            ([["original", "timestamp"]], None),
+            ([], None),
+        ):
+            with self.subTest(rows=rows):
+                data = json.dumps(rows).encode()
+                with patch.object(archive, "request", return_value=io.BytesIO(data)) as request:
+                    self.assertEqual(archive.archived_content(url), expected)
+                    query = parse_qs(request.call_args.args[0].split("?", 1)[1])
+                    self.assertEqual(query["filter"], ["statuscode:200"])
+                    self.assertEqual(query["url"], [url])
+
+    def test_index_lookup_error_is_not_a_cache_miss(self):
+        data = b'{"error": {"code": "timeout"}}'
+        with patch.object(archive, "request", return_value=io.BytesIO(data)):
+            with self.assertRaisesRegex(RuntimeError, "lookup failed"):
+                archive.archived_content(archive.wayback_urls(72, [self.entry])[2])
+
+    def test_index_lookup_rejects_different_url(self):
+        data = json.dumps([["original", "timestamp"], ["https://example.com/", "20261203123456"]]).encode()
+        with patch.object(archive, "request", return_value=io.BytesIO(data)):
+            with self.assertRaisesRegex(RuntimeError, "invalid capture"):
+                archive.archived_content(archive.wayback_urls(72, [self.entry])[2])
 
 
 if __name__ == "__main__":

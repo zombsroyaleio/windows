@@ -33,9 +33,15 @@ captures, resume draft uploads, and repair the README if publication succeeded
 but the commit failed. Capture links appear in the logs. `/current` reflects the
 build live when Wayback fetches it, including during backfills.
 
-Wayback status checks run every 30 seconds. Connection failures and temporary
-server errors back off for 30, 60, 120, then 240 seconds before failing the run;
-rate-limit responses can request a longer wait. Retry messages appear in the logs.
+Content URLs with a successful Wayback capture are skipped. The script checks
+its saved capture record first, then Wayback's CDX index for successful captures. GitHub Actions
+caches confirmed captures even after a failed run, so retries keep their progress.
+Lookup errors fail the run rather than submitting possible duplicate captures.
+Both manifest URLs are still submitted for each new build.
+
+Wayback requests time out after 30 seconds and retry after 15, 30, then 60 seconds.
+Status polls wait 30 seconds; rate limits can request a longer pause. The job has
+a 45-minute limit. Retry messages and skipped URLs appear in the logs.
 
 Local checks use Python 3.12 or later:
 
