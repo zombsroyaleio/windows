@@ -345,11 +345,13 @@ def main():
             print(f"No update: remote manifest {version}, archived {archived_version}")
             return
     list(validated_files(manifest))
+    wayback_files = []
+    # wayback_files = manifest["Files"]  # Enable individual encrypted-file captures.
     if args.dry_run:
-        for url in wayback_urls(version, manifest["Files"]):
+        for url in wayback_urls(version, wayback_files):
             print(f"Dry run: would capture {url} in Wayback")
     else:
-        save_wayback(version, manifest["Files"])
+        save_wayback(version, wayback_files)
     manifest_bytes = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
     fingerprint = hashlib.sha256(manifest_bytes).hexdigest()
     marker = f"<!-- launcher-manifest-sha256:{fingerprint} -->"

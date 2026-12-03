@@ -16,8 +16,8 @@ launcher manifest number for backfills.
 
 For each new build, the script:
 
-1. Saves both manifest URLs and each unique encrypted `/asset/content/<Sha1>`
-   URL to Wayback, waiting for each capture to finish.
+1. Saves `/asset/manifest/current` and `/asset/manifest/<version>` to Wayback,
+   waiting for both captures to finish.
 2. Downloads and decodes the files, verifies sizes and hashes, and reads the game
    version with `versionfinder.py`.
 3. Publishes a ZIP, `manifest.json`, and `SHA256SUMS` as a GitHub release.
@@ -33,11 +33,8 @@ captures, resume draft uploads, and repair the README if publication succeeded
 but the commit failed. Capture links appear in the logs. `/current` reflects the
 build live when Wayback fetches it, including during backfills.
 
-Content URLs with a successful Wayback capture are skipped. The script checks
-its saved capture record first, then Wayback's CDX index for successful captures. GitHub Actions
-caches confirmed captures even after a failed run, so retries keep their progress.
-Lookup errors fail the run rather than submitting possible duplicate captures.
-Both manifest URLs are still submitted for each new build.
+Individual encrypted-file captures are commented out in `archive.py`.
+The capture-reuse helpers and cache remain available if file captures are enabled again.
 
 Wayback requests time out after 30 seconds and retry after 15, 30, then 60 seconds.
 Status polls wait 30 seconds; rate limits can request a longer pause. The job has

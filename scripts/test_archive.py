@@ -149,7 +149,7 @@ class ArchiveTests(unittest.TestCase):
     def test_resumes_draft(self):
         self.mock_run(draft=True)
         archive.main()
-        self.wayback.assert_called_once_with(72, self.manifest["Files"])
+        self.wayback.assert_called_once_with(72, [])
         self.assertEqual([call.args[:2] for call in self.gh.call_args_list],
                          [("release", "upload"), ("release", "edit")])
         self.assertIn("--draft=false", self.gh.call_args_list[-1].args)
