@@ -43,7 +43,7 @@ class ArchiveTests(unittest.TestCase):
             "body": f"<!-- launcher-manifest-sha256:{fingerprint} -->",
             "assets": [
                 {"name": name, "state": "uploaded", "browser_download_url": "https://example.com/" + name}
-                for name in (f"ZombsRoyaleio_{tag}.zip", "manifest.json", "SHA256SUMS")
+                for name in (f"ZombsRoyaleio_{tag}.zip", "manifest.json")
             ],
         }
         argv = ["archive.py"] + (["--dry-run"] if dry_run else [])
@@ -80,19 +80,16 @@ class ArchiveTests(unittest.TestCase):
             archive.download(self.manifest, self.root)
         self.assertEqual((self.root / self.entry["FilePath"]).read_bytes(), self.payload)
 
-    def test_release_assets_contain_game_manifest_and_checksums(self):
+    def test_release_assets_contain_game_and_manifest(self):
         game = self.root / "ZombsRoyaleio"
         game.mkdir()
         (game / "game.exe").write_bytes(self.payload)
         manifest_bytes = json.dumps(self.manifest).encode()
-        archive_path, manifest_path, sums = archive.build_assets(game, "v6.0.7", manifest_bytes)
+        archive_path, manifest_path = archive.build_assets(game, "v6.0.7", manifest_bytes)
         with zipfile.ZipFile(archive_path) as package:
             self.assertEqual(package.namelist(), ["ZombsRoyaleio/game.exe"])
             self.assertEqual(package.read("ZombsRoyaleio/game.exe"), self.payload)
         self.assertEqual(manifest_path.read_bytes(), manifest_bytes)
-        for line in sums.read_text().splitlines():
-            digest, name = line.split("  ")
-            self.assertEqual(digest, hashlib.sha256((self.root / name).read_bytes()).hexdigest())
 
     def test_rejects_bad_download(self):
         with patch.object(archive, "request", return_value=io.BytesIO(b"bad")):

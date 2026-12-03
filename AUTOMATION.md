@@ -24,7 +24,7 @@ For each new build, the script:
    waiting for both captures to finish.
 2. Downloads and decodes the files, verifies sizes and hashes, and reads the game
    version with `versionfinder.py`.
-3. Publishes a ZIP, `manifest.json`, and `SHA256SUMS` as a GitHub release.
+3. Publishes a ZIP and `manifest.json` as a GitHub release.
 4. Commits the README and root `manifest.json` under the release tag, e.g. `v6.0.7`.
 
 The root manifest tracks the latest archived build; older backfills leave it

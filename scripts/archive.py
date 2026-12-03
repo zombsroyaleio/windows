@@ -162,11 +162,6 @@ def gh(*args):
     subprocess.run(["gh", *args], cwd=ROOT, check=True)
 
 
-def sha256_file(path):
-    with path.open("rb") as source:
-        return hashlib.file_digest(source, "sha256").hexdigest()
-
-
 def manifest_version(manifest):
     version = manifest.get("Version")
     if type(version) is not int or version < 0:
@@ -292,12 +287,7 @@ def build_assets(game, tag, manifest_bytes):
                 output.write(path, path.relative_to(work).as_posix())
     manifest = work / "manifest.json"
     manifest.write_bytes(manifest_bytes)
-    checksums = work / "SHA256SUMS"
-    checksums.write_text(
-        "".join(f"{sha256_file(path)}  {path.name}\n" for path in (archive, manifest)),
-        encoding="utf-8",
-    )
-    return [archive, manifest, checksums]
+    return [archive, manifest]
 
 
 def publish_release(repo, tag, assets, notes, *, create, latest):
@@ -378,7 +368,7 @@ def main():
     existing = {r["tag_name"] for r in remote} | {m[1] for m in LINK.finditer(text)}
     if release and not release["draft"]:
         tag = release["tag_name"]
-        expected = {f"ZombsRoyaleio_{tag}.zip", "manifest.json", "SHA256SUMS"}
+        expected = {f"ZombsRoyaleio_{tag}.zip", "manifest.json"}
         assets = {a["name"]: a for a in release["assets"] if a.get("state") == "uploaded"}
         if not expected <= assets.keys():
             raise ValueError("Published archive is missing assets; manual repair required")
