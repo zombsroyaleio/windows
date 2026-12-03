@@ -1,0 +1,238 @@
+{
+  "Files": [
+    {
+      "Executable": false,
+      "FilePath": "D3D12/D3D12Core.dll",
+      "FileSize": 5908408,
+      "Sha1": "296b7e537d6e986a2e4021834fad3334867acf3b",
+      "Sha256": "31f364f2b3aa1753e7ba9ff912d0721c8f424be5fa14503efddafbb30c635d3b"
+    },
+    {
+      "Executable": false,
+      "FilePath": "GameAssembly.dll",
+      "FileSize": 105577984,
+      "Sha1": "569a2c2209768da6267b3d2d42cad15f0c64cd94",
+      "Sha256": "5541bc77cf6f274027400700e3f1bbe107d21af6b7c57dddffb6ccf372e6e427"
+    },
+    {
+      "Executable": false,
+      "FilePath": "UnityCrashHandler64.exe",
+      "FileSize": 1655208,
+      "Sha1": "f28dcfbf71e34de2f477371ee2a74c62ae8612dd",
+      "Sha256": "e22d4863a57746366b527b91865b3c90cf844ba7592ad1a5603366d10670277f"
+    },
+    {
+      "Executable": false,
+      "FilePath": "UnityPlayer.dll",
+      "FileSize": 34372520,
+      "Sha1": "fead13c5df2e44c418704e06df36515886ac234f",
+      "Sha256": "a7101cd422d16ff9d7fae3b2492fdf6000eb540044393e81ae3531ecdffbbdc5"
+    },
+    {
+      "Executable": false,
+      "FilePath": "baselib.dll",
+      "FileSize": 239016,
+      "Sha1": "5681e57f972b2692d70f45f3d4aa2aafb7fe6aa3",
+      "Sha256": "d6d42ff8add6c349f64c816620c5d6ef8be3c1e0c29f71518abad7d2f50b6f18"
+    },
+    {
+      "Executable": true,
+      "FilePath": "zombsroyale.exe",
+      "FileSize": 671744,
+      "Sha1": "b26ee8db262e77d1966f7d8f1945cb02784c86e6",
+      "Sha256": "7d632b4aa841a589bb889c6ea952e398c930da36da1f5387b2f53c0d5e872cd2"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/FirebaseCppApp-13_17_0.dll",
+      "FileSize": 16877568,
+      "Sha1": "c9d0c954b39e24f5f49afcb357921e17ae86f486",
+      "Sha256": "d907a07423ea9f64884157fac67b4c95b313b0a4cf061d0f54e3fc6681250f76"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/LibFBGPlatform.dll",
+      "FileSize": 1228800,
+      "Sha1": "c3d449877b964aebfaa62cb8f51c49fa9f8168d5",
+      "Sha256": "ce9df8134d5552c829fde618d3049441fca895d007a51d9304da0f40bc214de4"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/LibFBGUI.dll",
+      "FileSize": 444928,
+      "Sha1": "32b8e33e6b010c8b002d882f42417bb300ed7984",
+      "Sha256": "6556928b6c505144190a2d71fe8a52bc60177715fafe0df069199b845f8bdf61"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/WebView2Loader.dll",
+      "FileSize": 136592,
+      "Sha1": "408fb18e7176ebbead3b5b2fb1c161e3015313cc",
+      "Sha256": "8652f4837f15fad67185eafa1c6f036c2ce5c16d41da6de8b7f0631d847124aa"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/XInputInterface.dll",
+      "FileSize": 110592,
+      "Sha1": "975868e6d7e020c2f17fde96345272d2e1676e2c",
+      "Sha256": "8361b17ba4ce250a6452f0b5df54c1df912b22238e8340236d6f63a61dab236c"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/anticheat.dll",
+      "FileSize": 4370944,
+      "Sha1": "76665fe8cf6b89709290b84e84c8cc7e11b1d6bc",
+      "Sha256": "bbde72decb319bd4baa3205f2d1fd3844c2609a6115a123395708efe75160645"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/cpprest_2_10.dll",
+      "FileSize": 965120,
+      "Sha1": "677235f113b00f446775e61a15ff3c15f6704834",
+      "Sha256": "5be7722db59da357f79830219fcd56fa0747fa5e408ec047523c61361bbb079c"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/discord_game_sdk.dll",
+      "FileSize": 3888952,
+      "Sha1": "d3da341efab8e3af27aa1ed90c1a8ad07678ce7a",
+      "Sha256": "4280da16b652e3f62308b654177bd6a68083c6ad264fee8bfb4484f4d34c827a"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/libcrypto-3-x64.dll",
+      "FileSize": 3740672,
+      "Sha1": "f263dc6264bcb6caa241af9428f780d0a727a0cc",
+      "Sha256": "ef7d15bb26f9ec97414b4da377a99ad4a7c28862b4038265a994c176f4616796"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/libcurl.dll",
+      "FileSize": 534528,
+      "Sha1": "0ec598c722eddeeea63ddbff8d8ddca4a1e199eb",
+      "Sha256": "7e934d27bf8e7072972d8e807e2f0bbeb8ac4379f2b23017701022a8f88ad866"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/libssl-3-x64.dll",
+      "FileSize": 547840,
+      "Sha1": "f756cb533f4a2bd11d4d2809cc0b46e93d649d15",
+      "Sha256": "e05a69dd6ff63fbea968f2795299922802a51844c4cda278552da35f60be1ae7"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/tinyxml2.dll",
+      "FileSize": 94208,
+      "Sha1": "97e54ee682417139d5f7b5f1069f8eae778f074a",
+      "Sha256": "5668e7a4f14e2fcc87867691b0eee4bfdc0492ee85b1ba11f671477dd302ef60"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Plugins/x86_64/zlib1.dll",
+      "FileSize": 89088,
+      "Sha1": "087932b4a788a5dea5e2e4947607a6416037ac18",
+      "Sha256": "26cda45a5fce52fc4a730cdeba4a25c0ee41569885cc35a7fc23188d4fd91812"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/Resources/unity default resources",
+      "FileSize": 5858404,
+      "Sha1": "7e1c9830a71f064002f0b06fecc077aa43f5b8e8",
+      "Sha256": "d204fdf35008484a2154098ec2da8dc25f76219f6654a9a8525a28f2fc11c529"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/RuntimeInitializeOnLoads.json",
+      "FileSize": 4103,
+      "Sha1": "8a4d4a2eec9f60bf31fdd6fc26dda1b121277614",
+      "Sha256": "c55648373e59ef6b32cdb0ced96c6c479d718c2a27b1fce06f872e7cfb8319e8"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/ScriptingAssemblies.json",
+      "FileSize": 4963,
+      "Sha1": "4a6792b36316476d1b15a7206855e29b4b409190",
+      "Sha256": "55bb3b75722a3f91b591f1422bad0a2614e108b0909a9d2f82fb1b8b400c23c8"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/StreamingAssets/UnityServicesProjectConfiguration.json",
+      "FileSize": 1441,
+      "Sha1": "119135b2ec9d73f997e4fa1fb811e8a36918e42d",
+      "Sha256": "3f471d8f396eac3059d911e0391db3cb84f91ff48f0fbe2e570f12f7c89bc091"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/StreamingAssets/google-services-desktop.json",
+      "FileSize": 2094,
+      "Sha1": "ad06a8210a376ad6c75703d129d790d4d02d905a",
+      "Sha256": "24eb95cc09739cdfb55af3646275526f9e3ad509bd27a1ce7a6a8cb809b39fbe"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/StreamingAssets/integrity-hashes.json",
+      "FileSize": 2618,
+      "Sha1": "d105f7fb0b9eb22ca0cb485fc5ef4297d9c0dddf",
+      "Sha256": "37018412b56b9a38b7055e687e1c87757548f514ad7e8a6a884ec51b59389088"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/app.info",
+      "FileSize": 21,
+      "Sha1": "9d728998efceb3c2d9dd2be100addc6d2fb0b1bf",
+      "Sha256": "c464beedaec4a7485ebd93492fdd9f056bab00c9c274250116f19490fbf1a2dd"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/boot.config",
+      "FileSize": 151,
+      "Sha1": "b77b073666f3438562b6f7307d967bee8687b877",
+      "Sha256": "ff8dae0ab856ba6a32397935de34d10f5c80310bd4cc87c33699c4133bea7f1e"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/data.unity3d",
+      "FileSize": 134304235,
+      "Sha1": "e332eb6f1ce25cf36e08d2bdf804b5afcf449de8",
+      "Sha256": "3e3ee372e2983f60d289cc74eca1c61f1c68caff14139f9422614c61f75d6073"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/il2cpp_data/Metadata/dkmsblob",
+      "FileSize": 15769960,
+      "Sha1": "f107817f341e045a5aaf9c830003847d9fa5313a",
+      "Sha256": "4e00844d7ae3e746812063422dbce52311dcf7333672467824edb336f1351ad2"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/il2cpp_data/Resources/System.Data.dll-resources.dat",
+      "FileSize": 93718,
+      "Sha1": "493c03e9cfef6f72a00f92023cdb88527dfdf72c",
+      "Sha256": "98a7950ec6de3242c2e190dfa630188dfa32511a125542b94baa952d1c757d49"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/il2cpp_data/Resources/System.Drawing.dll-resources.dat",
+      "FileSize": 25453,
+      "Sha1": "34d46d957520cb1a525ea9eab36cc40d57a3715a",
+      "Sha256": "7c33aa707bc3fdc83991b81a97d6fc622b140762a767300f08f616c2c0a91255"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/il2cpp_data/Resources/mscorlib.dll-resources.dat",
+      "FileSize": 337563,
+      "Sha1": "11a1c0e2ab2f8c06fe4507535ed47e0dd279a60d",
+      "Sha256": "c5baa176a5b72cd545266340e42102d393a5e43d38c95796bc828918bb95277f"
+    },
+    {
+      "Executable": false,
+      "FilePath": "zombsroyale_Data/resources.resource",
+      "FileSize": 1657120,
+      "Sha1": "42f59f8e28d07f92e424ce2e0e5a670b3ae38706",
+      "Sha256": "3ab2619e7615031a095644f6ea31abec135498bb151f5b6c4445ad79c3509de0"
+    }
+  ],
+  "RequiredLauncherVersion": 1,
+  "Signature": "259678ca72f0f061218519c6a6914effa14927343a8fa610bd2395da879113d7a2e6c58a9d1fdc46ce75391ebd26bf3fa37d15886b410729c864f13442726da76f4d98a97d5a37f096612c6ce746819a52f02653fe2a174edd2b76c69749970f3f75dccdd0d2091eebb0a1da7edcd04b46cd089c081ec2bcc0d9fd0c20ace3f461264efb64fc50e7bd220e4839bd44e7ed09910ae1ad90a68e10d4f8044e879425348cbd0418fa5d42f7b7fcb8795c7f3fbae92a31152775496a1f8cb285e1ae8b306535329c23eae52af375199ccce0e831aafcbe1be1ab3f33adca3d7bb3bfe63da892d0f4a66a6e90ce084a8233d1692cc81d9e5e741302f0ddbe306d1d8a",
+  "Version": 72
+}

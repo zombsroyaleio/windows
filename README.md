@@ -64,5 +64,6 @@ Community-maintained by the **xor & pray** group archive of installations of leg
 [`v6.0.3`](https://github.com/zombsroyaleio/archive/releases/download/v6.0.3/ZombsRoyaleio_v6.0.3.zip)
 [`v6.0.5`](https://github.com/zombsroyaleio/archive/releases/download/v6.0.5/ZombsRoyaleio_v6.0.5.zip)
 [`v6.0.7`](https://github.com/zombsroyaleio/windows/releases/download/v6.0.7/ZombsRoyaleio_v6.0.7.zip)
+[`v6.0.7*`](https://github.com/zombsroyaleio/windows/releases/download/v6.0.7-2/ZombsRoyaleio_v6.0.7-2.zip)
 
 \* _Silent Update_
